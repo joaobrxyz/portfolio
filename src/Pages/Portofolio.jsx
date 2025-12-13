@@ -110,7 +110,6 @@ const techStacks = [
   { icon: "postgre.svg", language: "PostgreSQL/JPA" },
   { icon: "mongodb.svg", language: "MongoDB" }, 
   { icon: "git.svg", language: "Git/Github" },
-  { icon: "reactjs.svg", language: "ReactJS" },
   { icon: "angular.svg", language: "Angular" }, 
   { icon: "bootstrap.svg", language: "Bootstrap" },
   { icon: "firebase.svg", language: "Firebase/Auth" }, 
