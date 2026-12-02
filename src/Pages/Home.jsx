@@ -12,7 +12,7 @@ const StatusBadge = memo(() => (
       <div className="relative px-3 sm:px-4 py-2 rounded-full bg-black/40 backdrop-blur-xl border border-white/10">
         <span className="bg-gradient-to-r from-[#6366f1] to-[#a855f7] text-transparent bg-clip-text sm:text-sm text-[0.7rem] font-medium flex items-center">
           <Sparkles className="sm:w-4 sm:h-4 w-3 h-3 mr-2 text-blue-400" />
-          Ready to Innovate
+          Estagiário na XP Inc.
         </span>
       </div>
     </div>
@@ -142,7 +142,7 @@ const Home = () => {
 
   // Lottie configuration
   const lottieOptions = {
-    src: "https://lottie.host/58753882-bb6a-49f5-a2c0-950eda1e135a/NLbpVqGegK.lottie",
+    src: "/Coding.json",
     loop: true,
     autoplay: true,
     rendererSettings: {
@@ -182,7 +182,7 @@ const Home = () => {
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                   data-aos="fade-up"
                   data-aos-delay="1000">
-                  Criando APIs robustas e seguras com Java e Spring Boot. Foco em arquitetura limpa, segurança (JWT/RBAC) e soluções escaláveis para o Backend.
+                  Estagiário na XP Inc. desde janeiro de 2027. Criando APIs robustas e seguras com Java e Spring Boot. Foco em arquitetura limpa, segurança (JWT/RBAC) e soluções escaláveis para o Backend.
                 </p>
 
                 {/* Tech Stack */}

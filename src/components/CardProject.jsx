@@ -31,6 +31,8 @@ const CardProject = ({ Img, Title, Description, Link: ProjectLink, id }) => {
           <div className="relative overflow-hidden rounded-lg">
             <img
               src={Img}
+              loading="lazy"
+              decoding="async"
               alt={Title}
               className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
             />
