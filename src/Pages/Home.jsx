@@ -1,6 +1,10 @@
-import React, { useState, useEffect, useCallback, memo } from "react"
+import React, { useState, useEffect, useCallback, memo, Suspense, lazy } from "react"
 import { Github, Linkedin, Mail, ExternalLink, Instagram, Sparkles } from "lucide-react"
-import { DotLottieReact } from '@lottiefiles/dotlottie-react'
+// The Lottie player (+ its ~400 KB WASM) is loaded only after the page has painted,
+// and draws in a Web Worker so the animation never competes with scrolling.
+const DotLottieReact = lazy(() =>
+  import('@lottiefiles/dotlottie-react').then((m) => ({ default: m.DotLottieWorkerReact }))
+)
 import AOS from 'aos'
 import 'aos/dist/aos.css'
 
@@ -77,8 +81,8 @@ const SocialLink = memo(({ icon: Icon, link }) => (
 const TYPING_SPEED = 100;
 const ERASING_SPEED = 50;
 const PAUSE_DURATION = 2000;
-const WORDS = ["Especialista em API RESTful", "Desenvolvedor Spring Boot", "Arquiteto Backend"];
-const TECH_STACK = ["Java", "Spring Boot", "REST APIs", "MongoDB/SQL", "JWT Security"];
+const WORDS = ["Desenvolvedor Python & .NET", "Desenvolvedor Java & Spring Boot", "Especialista em APIs RESTful"];
+const TECH_STACK = ["Python", "C# / .NET", "Java", "Spring Boot", "REST APIs", "SQL/NoSQL"];
 const SOCIAL_LINKS = [
   { icon: Github, link: "https://github.com/joaobrxyz" },
   { icon: Linkedin, link: "https://www.linkedin.com/in/joaovitorgdasilva" }
@@ -91,6 +95,18 @@ const Home = () => {
   const [charIndex, setCharIndex] = useState(0)
   const [isLoaded, setIsLoaded] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
+  const [showAnimation, setShowAnimation] = useState(false)
+
+  // Start the animation once the browser is idle, so it never delays the first paint.
+  useEffect(() => {
+    const start = () => setShowAnimation(true)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(start, { timeout: 2000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = setTimeout(start, 600)
+    return () => clearTimeout(id)
+  }, [])
 
   // Optimize AOS initialization
   useEffect(() => {
@@ -142,13 +158,12 @@ const Home = () => {
 
   // Lottie configuration
   const lottieOptions = {
-    src: "/Coding.json",
+    // Absolute URL: the player fetches it from inside a Web Worker, where "/..." does not resolve.
+    src: `${window.location.origin}/Coding.json`,
+    // Drawn in software (WASM): full screen resolution is not needed for this illustration.
+    renderConfig: { devicePixelRatio: 1, freezeOnOffscreen: true },
     loop: true,
     autoplay: true,
-    rendererSettings: {
-      preserveAspectRatio: 'xMidYMid slice',
-      progressiveLoad: true,
-    },
     style: { width: "100%", height: "100%" },
     className: `w-full h-full transition-all duration-500 ${
       isHovering 
@@ -182,7 +197,7 @@ const Home = () => {
                 <p className="text-base md:text-lg text-gray-400 max-w-xl leading-relaxed font-light"
                   data-aos="fade-up"
                   data-aos-delay="1000">
-                  Estagiário na XP Inc. desde janeiro de 2027. Criando APIs robustas e seguras com Java e Spring Boot. Foco em arquitetura limpa, segurança (JWT/RBAC) e soluções escaláveis para o Backend.
+                  Estagiário na XP Inc. desde janeiro de 2027, desenvolvendo com Python e .NET. Crio APIs robustas e seguras com Python, C#, Java e Spring Boot, com foco em arquitetura limpa, segurança (JWT/RBAC) e soluções escaláveis.
                 </p>
 
                 {/* Tech Stack */}
@@ -222,7 +237,13 @@ const Home = () => {
                 <div className={`relative lg:left-12 z-10 w-full opacity-90 transform transition-transform duration-500 ${
                   isHovering ? "scale-105" : "scale-100"
                 }`}>
-                  <DotLottieReact {...lottieOptions} />
+                  <div className="aspect-square w-full">
+                    {showAnimation && (
+                      <Suspense fallback={null}>
+                        <DotLottieReact {...lottieOptions} />
+                      </Suspense>
+                    )}
+                  </div>
                 </div>
 
                 <div className={`absolute inset-0 pointer-events-none transition-all duration-700 ${

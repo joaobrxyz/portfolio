@@ -104,6 +104,9 @@ function a11yProps(index) {
 
 // techStacks tetap sama
 const techStacks = [
+  { icon: "python.svg", language: "Python" },
+  { icon: "csharp.svg", language: "C#" },
+  { icon: "dotnet.svg", language: ".NET" },
   { icon: "java.svg", language: "Java" }, 
   { icon: "springboot.svg", language: "Spring Boot" },
   { icon: "maven.svg", language: "Maven/Gradle" },

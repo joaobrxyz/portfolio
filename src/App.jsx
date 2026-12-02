@@ -1,80 +1,75 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useEffect } from "react";
 import "./index.css";
 import Home from "./Pages/Home";
 import About from "./Pages/About";
 import AnimatedBackground from "./components/Background";
 import Navbar from "./components/Navbar";
-import Portofolio from "./Pages/Portofolio";
-import ContactPage from "./Pages/Contact";
-import ProjectDetails from "./components/ProjectDetail";
-import WelcomeScreen from "./Pages/WelcomeScreen";
-import { AnimatePresence } from 'framer-motion';
-import notfound from "./Pages/404";
-import NotFoundPage from "./Pages/404";
 
-const LandingPage = ({ showWelcome, setShowWelcome }) => {
-  return (
-    <>
-      <AnimatePresence mode="wait">
-        {showWelcome && (
-          <WelcomeScreen onLoadingComplete={() => setShowWelcome(false)} />
-        )}
-      </AnimatePresence>
+// Everything below the first screen is split into its own chunk, so the hero
+// renders before MUI, Supabase, EmailJS and SweetAlert are downloaded.
+const Portofolio = lazy(() => import("./Pages/Portofolio"));
+const ContactPage = lazy(() => import("./Pages/Contact"));
+const ProjectDetails = lazy(() => import("./components/ProjectDetail"));
+const NotFoundPage = lazy(() => import("./Pages/404"));
 
-      {!showWelcome && (
-        <>
-          <Navbar />
-          <AnimatedBackground />
-          <Home />
-          <About />
-          <Portofolio />
-          <ContactPage />
-          <footer>
-            <center>
-              <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-              <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-                © 2025{" "}
-                <a href="#" className="hover:underline">
-                  joaobrxyz™
-                </a>
-                . Todos os direitos reservados.
-              </span>
-            </center>
-          </footer>
-        </>
-      )}
-    </>
-  );
+const Footer = () => (
+  <footer>
+    <center>
+      <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
+      <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
+        © {new Date().getFullYear()}{" "}
+        <a href="#" className="hover:underline">
+          joaobrxyz™
+        </a>
+        . Todos os direitos reservados.
+      </span>
+    </center>
+  </footer>
+);
+
+// Reserves space while a lazy section loads, so anchors (#Portofolio, #Contact) don't jump.
+const SectionFallback = () => <div className="min-h-screen" aria-hidden="true" />;
+
+// Rendered after the lazy sections resolve: honors a link like /#Contact, which the
+// browser could not scroll to on load because the section did not exist yet.
+const ScrollToHash = () => {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+  return null;
 };
 
-const ProjectPageLayout = () => (
+const LandingPage = () => (
   <>
-    <ProjectDetails />
-    <footer>
-      <center>
-        <hr className="my-3 border-gray-400 opacity-15 sm:mx-auto lg:my-6 text-center" />
-        <span className="block text-sm pb-4 text-gray-500 text-center dark:text-gray-400">
-          © 2025{" "}
-          <a href="#" className="hover:underline">
-            joaobrxyz™
-          </a>
-          . Todos os direitos reservados.
-        </span>
-      </center>
-    </footer>
+    <Navbar />
+    <AnimatedBackground />
+    <Home />
+    <About />
+    <Suspense fallback={<SectionFallback />}>
+      <Portofolio />
+      <ContactPage />
+      <Footer />
+      <ScrollToHash />
+    </Suspense>
   </>
 );
 
-function App() {
-  const [showWelcome, setShowWelcome] = useState(false);
+const ProjectPageLayout = () => (
+  <Suspense fallback={<SectionFallback />}>
+    <ProjectDetails />
+    <Footer />
+  </Suspense>
+);
 
+function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LandingPage showWelcome={showWelcome} setShowWelcome={setShowWelcome} />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/project/:id" element={<ProjectPageLayout />} />
-         <Route path="*" element={<NotFoundPage />} /> {/* Ini route 404 */}
+        <Route path="*" element={<Suspense fallback={null}><NotFoundPage /></Suspense>} />
       </Routes>
     </BrowserRouter>
   );
